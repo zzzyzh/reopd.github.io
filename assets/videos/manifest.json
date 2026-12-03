@@ -1,0 +1,233 @@
+{
+  "overview": {
+    "file": "assets/videos/reopd-overview.mp4",
+    "defaultSpeed": 1,
+    "durationSeconds": 264.042,
+    "sizeBytes": 12901272,
+    "hasAudio": true,
+    "videoCodec": "H.264"
+  },
+  "defaultTaskSpeed": 5,
+  "tasks": [
+    {
+      "id": "place-shoes-into-boxes",
+      "title": "Place Shoes into Boxes",
+      "robot": "Dual-arm Franka",
+      "videos": [
+        {
+          "scenario": "original",
+          "label": "Original setting",
+          "file": "assets/videos/place-shoes-into-boxes/original.mp4",
+          "poster": "assets/images/posters/place-shoes-into-boxes-original.jpg",
+          "successRate": 86.7,
+          "source": "shoes/origin.mp4",
+          "durationSeconds": 128.267,
+          "sizeBytes": 4251702,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-object",
+          "label": "Unseen object",
+          "file": "assets/videos/place-shoes-into-boxes/unseen-object.mp4",
+          "poster": "assets/images/posters/place-shoes-into-boxes-unseen-object.jpg",
+          "successRate": 83.3,
+          "source": "shoes/object.mp4",
+          "durationSeconds": 179.667,
+          "sizeBytes": 5699137,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-background",
+          "label": "Unseen background",
+          "file": "assets/videos/place-shoes-into-boxes/unseen-background.mp4",
+          "poster": "assets/images/posters/place-shoes-into-boxes-unseen-background.jpg",
+          "successRate": 86.7,
+          "source": "shoes/background.mp4",
+          "durationSeconds": 128.767,
+          "sizeBytes": 4456654,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-lighting",
+          "label": "Unseen lighting",
+          "file": "assets/videos/place-shoes-into-boxes/unseen-lighting.mp4",
+          "poster": "assets/images/posters/place-shoes-into-boxes-unseen-lighting.jpg",
+          "successRate": 76.7,
+          "source": "shoes/light.mp4",
+          "durationSeconds": 122.667,
+          "sizeBytes": 25675461,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        }
+      ]
+    },
+    {
+      "id": "unscrew-bottle-cap",
+      "title": "Unscrew the Bottle Cap",
+      "robot": "Dual-arm Franka",
+      "videos": [
+        {
+          "scenario": "original",
+          "label": "Original setting",
+          "file": "assets/videos/unscrew-bottle-cap/original.mp4",
+          "poster": "assets/images/posters/unscrew-bottle-cap-original.jpg",
+          "successRate": 93.3,
+          "source": "bottle/origin.mp4",
+          "durationSeconds": 87.167,
+          "sizeBytes": 4406257,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-object",
+          "label": "Unseen object",
+          "file": "assets/videos/unscrew-bottle-cap/unseen-object.mp4",
+          "poster": "assets/images/posters/unscrew-bottle-cap-unseen-object.jpg",
+          "successRate": 93.3,
+          "source": "bottle/object.mp4",
+          "durationSeconds": 66.034,
+          "sizeBytes": 3539272,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-background",
+          "label": "Unseen background",
+          "file": "assets/videos/unscrew-bottle-cap/unseen-background.mp4",
+          "poster": "assets/images/posters/unscrew-bottle-cap-unseen-background.jpg",
+          "successRate": 90.0,
+          "source": "bottle/background.mp4",
+          "durationSeconds": 80.334,
+          "sizeBytes": 4371453,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-lighting",
+          "label": "Unseen lighting",
+          "file": "assets/videos/unscrew-bottle-cap/unseen-lighting.mp4",
+          "poster": "assets/images/posters/unscrew-bottle-cap-unseen-lighting.jpg",
+          "successRate": 83.3,
+          "source": "bottle/light.mp4",
+          "durationSeconds": 65.467,
+          "sizeBytes": 21401741,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        }
+      ]
+    },
+    {
+      "id": "insert-tighten-screw",
+      "title": "Insert and Tighten Screw",
+      "robot": "Dual-arm Tianji",
+      "videos": [
+        {
+          "scenario": "original",
+          "label": "Original setting",
+          "file": "assets/videos/insert-tighten-screw/original.mp4",
+          "poster": "assets/images/posters/insert-tighten-screw-original.jpg",
+          "successRate": 60.0,
+          "source": "luosi/origin.mp4",
+          "durationSeconds": 97.967,
+          "sizeBytes": 13051260,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-object",
+          "label": "Unseen object",
+          "file": "assets/videos/insert-tighten-screw/unseen-object.mp4",
+          "poster": "assets/images/posters/insert-tighten-screw-unseen-object.jpg",
+          "successRate": 53.3,
+          "source": "luosi/object.mp4",
+          "durationSeconds": 89.667,
+          "sizeBytes": 11254227,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-background",
+          "label": "Unseen background",
+          "file": "assets/videos/insert-tighten-screw/unseen-background.mp4",
+          "poster": "assets/images/posters/insert-tighten-screw-unseen-background.jpg",
+          "successRate": 56.7,
+          "source": "luosi/background.mp4",
+          "durationSeconds": 88.267,
+          "sizeBytes": 11240323,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-lighting",
+          "label": "Unseen lighting",
+          "file": "assets/videos/insert-tighten-screw/unseen-lighting.mp4",
+          "poster": "assets/images/posters/insert-tighten-screw-unseen-lighting.jpg",
+          "successRate": 60.0,
+          "source": "luosi/light.mp4",
+          "durationSeconds": 100.267,
+          "sizeBytes": 19201632,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        }
+      ]
+    },
+    {
+      "id": "fold-t-shirt",
+      "title": "Fold the T-shirt",
+      "robot": "Dual-arm Tianji",
+      "videos": [
+        {
+          "scenario": "original",
+          "label": "Original setting",
+          "file": "assets/videos/fold-t-shirt/original.mp4",
+          "poster": "assets/images/posters/fold-t-shirt-original.jpg",
+          "successRate": 63.3,
+          "source": "clothes/origin.mp4",
+          "durationSeconds": 42.1,
+          "sizeBytes": 4467675,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-object",
+          "label": "Unseen object",
+          "file": "assets/videos/fold-t-shirt/unseen-object.mp4",
+          "poster": "assets/images/posters/fold-t-shirt-unseen-object.jpg",
+          "successRate": 63.3,
+          "source": "clothes/object.mp4",
+          "durationSeconds": 38.767,
+          "sizeBytes": 4314016,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-background",
+          "label": "Unseen background",
+          "file": "assets/videos/fold-t-shirt/unseen-background.mp4",
+          "poster": "assets/images/posters/fold-t-shirt-unseen-background.jpg",
+          "successRate": 53.3,
+          "source": "clothes/background.mp4",
+          "durationSeconds": 45.534,
+          "sizeBytes": 4745635,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        },
+        {
+          "scenario": "unseen-lighting",
+          "label": "Unseen lighting",
+          "file": "assets/videos/fold-t-shirt/unseen-lighting.mp4",
+          "poster": "assets/images/posters/fold-t-shirt-unseen-lighting.jpg",
+          "successRate": 60.0,
+          "source": "clothes/light.mp4",
+          "durationSeconds": 67.067,
+          "sizeBytes": 10501983,
+          "hasAudio": false,
+          "videoCodec": "H.264"
+        }
+      ]
+    }
+  ]
+}

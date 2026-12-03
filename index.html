@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="ReOPD: Reinforced On-Policy Distillation for Robotic Manipulation. Compact 1B robot policies learn from a 4B teacher and improve through environmental feedback.">
+<meta property="og:title" content="ReOPD — Leaping Beyond the Teacher">
+<meta property="og:description" content="ReOPD: Reinforced On-Policy Distillation for Robotic Manipulation. Compact 1B robot policies learn from a 4B teacher and improve through environmental feedback.">
+<title>ReOPD — Leaping Beyond the Teacher</title>
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/main.css">
+<script src="assets/js/main.js" defer></script>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zzzyzh.github.io/reopd.github.io/">
+<meta property="og:image" content="https://zzzyzh.github.io/reopd.github.io/assets/images/teaser.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Zhonghao Yan, Hao Chen, Nuowei Han, Di Wu, Xuheng Zhang, Odin Zhang, Peng Jia, Pheng-Ann Heng">
+<link rel="canonical" href="https://zzzyzh.github.io/reopd.github.io/">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="reading-progress" aria-hidden="true"><span id="progress"></span></div>
+
+<header class="site-header">
+<nav class="shell nav" aria-label="Primary navigation"><a class="brand" href="#top">Re<span>OPD</span></a><button class="menu-button" type="button" aria-controls="nav-links" aria-expanded="false">Menu <span aria-hidden="true">☰</span></button>
+<div class="nav-links" id="nav-links">
+<a href="#video">Video</a><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Simulation</a><a href="#real-world">Real-world</a><a href="#ablation">Ablation</a><a href="#demonstrations">Demos</a>
+</div></nav></header>
+<main id="main">
+<section class="hero shell" id="top"><p class="eyebrow">ReOPD · Reinforced <span class="nowrap">On-Policy</span> Distillation</p>
+<h1>Leaping Beyond the Teacher<br><span>via Reinforced <span class="nowrap">On-Policy</span> Distillation</span><br>for Robotic Manipulation</h1>
+
+<div class="author-block">
+<ul class="authors" aria-label="Authors">
+<li>Zhonghao Yan<sup>1,*</sup>
+</li>
+<li>Hao Chen<sup>1,*,†</sup>
+</li>
+<li>Nuowei Han<sup>2,*</sup>
+</li>
+<li>Di Wu<sup>4,*</sup>
+</li>
+<li>Xuheng Zhang<sup>2</sup>
+</li>
+<li>Odin Zhang<sup>1</sup>
+</li>
+<li>Peng Jia<sup>3</sup>
+</li>
+<li>Pheng-Ann Heng<sup>1,<svg class="envelope" viewbox="0 0 16 12" width="13" height="10" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect><path d="m1.5 2 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg></sup>
+</li>
+</ul>
+<ul class="affiliations" aria-label="Affiliations">
+<li>
+<sup>1</sup>The Chinese University of Hong Kong</li>
+<li>
+<sup>2</sup>Peking University</li>
+<li>
+<sup>3</sup>Simplexity Robotics</li>
+<li>
+<sup>4</sup>Tongji University</li>
+</ul>
+<p class="author-notes"><span><sup>*</sup> Equal contribution</span><span><sup>†</sup> Project lead</span><span><svg class="envelope" viewbox="0 0 16 12" width="13" height="10" aria-hidden="true"><rect x=".75" y=".75" width="14.5" height="10.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect><path d="m1.5 2 6.5 5 6.5-5" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg> Corresponding author</span></p>
+</div>
+<div class="resource-badges" aria-label="Project resources">
+<a class="resource-badge" href="https://arxiv.org/abs/2612.26675" target="_blank" rel="noopener" aria-label="Read the paper on arXiv"><img src="assets/icons/arxiv.svg" alt="" width="21" height="21"><span>arXiv <span class="badge-detail">Paper</span></span></a>
+<a class="resource-badge" href="https://github.com/zzzyzh/ReOPD" target="_blank" rel="noopener" aria-label="View code on GitHub"><img src="assets/icons/github.svg" alt="" width="21" height="21"><span>GitHub <span class="badge-detail">Code</span></span></a>
+<a class="resource-badge" href="https://huggingface.co/collections/zzzyzh/reopd" target="_blank" rel="noopener" aria-label="Model weights on Hugging Face"><img src="assets/icons/huggingface.svg" alt="" width="21" height="21"><span>Hugging Face <span class="badge-detail">Weights</span></span></a>
+<a class="resource-badge" href="#video" aria-label="Watch the project video"><img src="assets/icons/video.svg" alt="" width="21" height="21"><span>Video</span></a>
+</div>
+<p class="hero-summary">A <span class="nowrap">1B student</span> that learns from a 4B teacher,<br class="desktop-break"> then improves through environmental feedback.</p>
+
+<div class="hero-figure">
+<figure class="paper-figure"><a class="figure-link" href="assets/images/teaser.png" target="_blank" rel="noopener" aria-label="Open full-size figure: ReOPD overview: reinforcement learning, on-policy distillation, dynamic fusion, and results"><img src="assets/images/teaser.png" alt="ReOPD overview: reinforcement learning, on-policy distillation, dynamic fusion, and results" width="2200" height="752" loading="eager" decoding="async" fetchpriority="high"></a><figcaption><strong>Learn from the teacher. Improve through interaction.</strong> ReOPD combines dense teacher credits with environmental feedback to train compact robot policies.<span class="figure-hint">Select figure to enlarge</span></figcaption></figure>
+</div>
+
+<div class="metrics">
+
+<div>
+<strong>98.6<span>%</span></strong><span>LIBERO average</span><small>ReOPD-Flow · 1B</small>
+</div>
+
+<div>
+<strong>86.9<span>%</span></strong><span>RoboTwin 2.0 average</span><small>12 manipulation tasks</small>
+</div>
+
+<div>
+<strong>75.8<span>%</span></strong><span>Real-world success</span><small>HIL-ReOPD · in-domain</small>
+</div>
+
+<div>
+<strong>2.1<span>×</span></strong><span>Faster inference</span><small>Student vs. 4B teacher</small>
+</div>
+</div></section>
+
+<section class="section video-section shell" id="video" aria-labelledby="video-title">
+
+<div class="section-heading split">
+
+<div>
+<p class="eyebrow">Project video</p>
+<h2 id="video-title">ReOPD in action.</h2>
+</div>
+<p>Watch the method overview and robot demonstrations, from simulation to <span class="nowrap">real-world</span> manipulation.</p>
+</div>
+
+<figure class="video-figure overview-video-figure"><video id="project-video" controls playsinline preload="metadata" aria-label="ReOPD project video" aria-describedby="video-caption" width="960" height="544"><source src="assets/videos/reopd-overview.mp4" type="video/mp4">Your browser does not support embedded video. <a href="assets/videos/reopd-overview.mp4">Download the video</a>.</source></video><figcaption id="video-caption"><span>Method overview and demonstrations · 4 min 24 sec</span><a href="assets/videos/reopd-overview.mp4" download>Download video</a></figcaption></figure>
+</section>
+<section class="section shell" id="overview">
+<div class="section-heading">
+<p class="eyebrow">The idea</p>
+<h2>Guidance to get started.<br>Interaction to go further.</h2>
+<p class="section-intro">Sparse rewards make exploration slow. Teacher guidance accelerates learning but can limit further progress. ReOPD coordinates both signals throughout training.</p>
+</div>
+
+<div class="idea-grid">
+
+<article><span class="index">Bootstrap</span><h3>Let the teacher lead</h3>
+<p>Dense teacher credits guide the student's own rollouts. Conflicting environmental feedback is filtered to protect useful intermediate actions.</p>
+<span class="idea-tag">Teacher-led learning</span></article>
+<article class="highlight"><span class="index">Improve</span><h3>Shift to the environment</h3>
+<p>A predefined schedule transfers leadership to task feedback. The student continues exploring while conflicting teacher credits are suppressed.</p>
+<span class="idea-tag">Environment-led exploration</span></article>
+<article><span class="index">Reinforce</span><h3>Keep aligned feedback</h3>
+<p>The leading signal determines the update direction. The secondary signal contributes only when it agrees with that direction.</p>
+<span class="idea-tag">Stage-adaptive consensus</span></article>
+</div>
+<p class="paper-note"><strong>Abstract.</strong> The full abstract is available <a href="https://arxiv.org/abs/2612.26675" target="_blank" rel="noopener">on arXiv</a>.</p></section>
+
+<section class="section method-section" id="method">
+<div class="shell">
+
+<div class="method-heading">
+
+<div>
+<p class="eyebrow">Method</p>
+<h2>One mechanism.<br>Two action formulations.</h2>
+</div>
+<p class="method-lead">ReOPD couples <span class="nowrap">on-policy</span> distillation with reinforcement learning through <span class="nowrap">stage-adaptive</span> credit fusion. A compact student is optimized on its own <span class="nowrap">closed-loop</span> rollouts.</p>
+</div>
+
+<div class="model-pair" aria-label="Teacher and student model sizes">
+<div>
+<span class="model-size">4B</span><span><strong>SFT teacher</strong><small>Dense guidance during training</small></span>
+</div>
+<span class="model-connector" aria-hidden="true"><svg viewbox="0 0 40 16" width="40" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h36m-7-6 7 6-7 6"></path></svg></span>
+<div>
+<span class="model-size">1B</span><span><strong>Student policy</strong><small>Learning through interaction</small></span>
+</div>
+</div>
+<figure class="paper-figure method-figure"><a class="figure-link" href="assets/images/method.png" target="_blank" rel="noopener" aria-label="Open full-size figure: ReOPD rollout collection, credit assignment, stage-adaptive fusion, policy architecture, and human-in-the-loop extension"><img src="assets/images/method.png" alt="ReOPD rollout collection, credit assignment, stage-adaptive fusion, policy architecture, and human-in-the-loop extension" width="2200" height="1195" loading="lazy" decoding="async"></a><figcaption><strong>The ReOPD framework.</strong> Student rollouts are scored by the teacher and environment, fused through a <span class="nowrap">leader–follower</span> mechanism, and used to update the policy.<span class="figure-hint">Select figure to enlarge</span></figcaption></figure>
+<div class="policy-grid">
+
+<article class="policy-card"><span class="policy-name">ReOPD-OFT</span><h3>Parallel discrete actions</h3>
+<p>Each action coordinate is normalized and discretized into one of 256 bins. All action tokens are decoded in a single forward pass. The teacher scores the student's sampled tokens, and ReOPD combines their <span class="nowrap">token-level</span> distillation credits with <span class="nowrap">chunk-level</span> environmental advantages for policy optimization.</p>
+<span class="policy-type">Discrete action tokens</span></article>
+<article class="policy-card"><span class="policy-name">ReOPD-Flow</span><h3>Continuous flow matching</h3>
+<p>The policy generates continuous action chunks from Gaussian noise through <span class="nowrap">flow-matching</span> denoising. During training, the teacher and student score the same sampled transitions using conditional Gaussian likelihoods. ReOPD fuses the resulting distillation credits with environmental advantages to update the student.</p>
+<span class="policy-type">Continuous denoising transitions</span></article>
+</div>
+
+<article class="hil-extension"><div class="hil-heading">
+<span class="policy-name">HIL-ReOPD</span><h3>Human corrections for <span class="nowrap">real-world</span> learning</h3>
+</div>
+<p><span class="nowrap">HIL-ReOPD</span> extends <span class="nowrap">ReOPD-OFT</span> with human corrections. An operator can take over a rollout and then return control to the policy. <span class="nowrap">Human-corrected</span> chunks use the maximum environmental advantage in the batch, bypassing teacher credits and fusion, while autonomous chunks retain their ReOPD credits.</p></article>
+</div></section>
+
+<section class="section shell" id="results">
+<div class="section-heading">
+<p class="eyebrow">Simulation</p>
+<h2>Compact policies. Strong performance.</h2>
+<p class="section-intro">ReOPD is evaluated with single-view observations on LIBERO and <span class="nowrap">RoboTwin 2.0</span>, covering <span class="nowrap">single-arm</span> and <span class="nowrap">dual-arm</span> manipulation.</p>
+</div>
+
+<div class="benchmark-tabs" role="group" aria-label="Choose benchmark">
+<button type="button" data-benchmark="libero" aria-pressed="true">LIBERO</button><button type="button" data-benchmark="robotwin" aria-pressed="false">RoboTwin 2.0</button>
+</div>
+
+<div id="libero" class="benchmark-panel">
+<h3>LIBERO</h3>
+<p class="table-intro">Four suites, 10 tasks per suite. For ReOPD, suite means are averaged over three runs; the overall average is reported with its standard deviation across runs.</p>
+
+<div class="table-scroll" tabindex="0" role="region" aria-label="LIBERO · success rate (%)">
+<table>
+<caption>LIBERO · success rate (%)</caption>
+
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">Params</th>
+<th scope="col">Spatial</th>
+<th scope="col">Object</th>
+<th scope="col">Goal</th>
+<th scope="col">Long</th>
+<th scope="col">Average ± SD</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr class="group"><th colspan="7" scope="rowgroup">SFT</th></tr>
+
+<tr>
+<th scope="row">SmolVLA</th>
+<td>2B</td>
+<td>93.0</td>
+<td>94.0</td>
+<td>91.0</td>
+<td>77.0</td>
+<td>88.8</td>
+</tr>
+
+<tr>
+<th scope="row">π₀.₅</th>
+<td>3B</td>
+<td>98.8</td>
+<td>98.2</td>
+<td>98.0</td>
+<td>92.4</td>
+<td>96.9</td>
+</tr>
+
+<tr>
+<th scope="row">GR00T-N1.7</th>
+<td>3B</td>
+<td>97.6</td>
+<td>98.4</td>
+<td>97.6</td>
+<td>94.4</td>
+<td>97.0</td>
+</tr>
+
+<tr>
+<th scope="row">OpenVLA-OFT</th>
+<td>7B</td>
+<td>97.6</td>
+<td>98.4</td>
+<td>97.9</td>
+<td>94.5</td>
+<td>97.1</td>
+</tr>
+
+<tr class="group"><th colspan="7" scope="rowgroup">RL / OPD</th></tr>
+
+<tr>
+<th scope="row">PAPO-VLA</th>
+<td>7B</td>
+<td>93.0</td>
+<td>98.0</td>
+<td>98.0</td>
+<td>94.0</td>
+<td>95.8</td>
+</tr>
+
+<tr>
+<th scope="row">SimpleVLA-RL</th>
+<td>7B</td>
+<td>98.2</td>
+<td>98.7</td>
+<td>98.8</td>
+<td>91.7</td>
+<td>96.9</td>
+</tr>
+
+<tr>
+<th scope="row">RLinf-GRPO</th>
+<td>7B</td>
+<td>98.9</td>
+<td>99.7</td>
+<td>98.3</td>
+<td>93.6</td>
+<td>97.6</td>
+</tr>
+
+<tr>
+<th scope="row">πRL</th>
+<td>3B</td>
+<td><strong>99.6</strong></td>
+<td><strong>100.0</strong></td>
+<td><strong>99.6</strong></td>
+<td>94.0</td>
+<td><u>98.3</u></td>
+</tr>
+
+<tr>
+<th scope="row">VLA-OPD</th>
+<td>7B</td>
+<td>93.4</td>
+<td>95.3</td>
+<td>94.5</td>
+<td>90.2</td>
+<td>93.4</td>
+</tr>
+
+<tr class="group"><th colspan="7" scope="rowgroup">Ours</th></tr>
+
+<tr class="ours">
+<th scope="row">ReOPD-OFT</th>
+<td>1B</td>
+<td>98.5</td>
+<td><u>99.9</u></td>
+<td><u>99.5</u></td>
+<td><u>95.2</u></td>
+<td>
+<u>98.3</u> <span class="sd">± 0.2</span>
+</td>
+</tr>
+
+<tr class="ours">
+<th scope="row">ReOPD-Flow</th>
+<td>1B</td>
+<td><u>99.1</u></td>
+<td><u>99.9</u></td>
+<td><strong>99.6</strong></td>
+<td><strong>95.6</strong></td>
+<td>
+<strong>98.6</strong> <span class="sd">± 0.1</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-legend"><strong>Bold</strong> indicates the best result; <u>underlined</u> indicates the second best, following the paper.</p>
+</div>
+
+<div id="robotwin" class="benchmark-panel">
+<h3><span class="nowrap">RoboTwin 2.0</span></h3>
+<p class="table-intro">12 <span class="nowrap">dual-arm</span> tasks, with a separate policy trained per task. ReOPD reports three-run means and the standard deviation of the overall mean. “–” indicates an unreported result.</p>
+
+<div class="table-scroll" tabindex="0" role="region" aria-label="RoboTwin 2.0 · success rate (%)">
+<table>
+<caption>RoboTwin 2.0 · success rate (%)</caption>
+
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th scope="col">Params</th>
+<th scope="col">Lift pot</th>
+<th scope="col">Beat block hammer</th>
+<th scope="col">Pick dual bottles</th>
+<th scope="col">Place phone stand</th>
+<th scope="col">Move can pot</th>
+<th scope="col">Place A2B left</th>
+<th scope="col">Place empty cup</th>
+<th scope="col">Handover mic</th>
+<th scope="col">Handover block</th>
+<th scope="col">Stack bowls two</th>
+<th scope="col">Blocks rank RGB</th>
+<th scope="col">Put bottles dustbin</th>
+<th scope="col">Average ± SD</th>
+</tr>
+</thead>
+
+<tbody>
+
+<tr class="group"><th colspan="15" scope="rowgroup">SFT</th></tr>
+
+<tr>
+<th scope="row">π₀</th>
+<td>3B</td>
+<td>51.0</td>
+<td>59.0</td>
+<td>50.0</td>
+<td>22.0</td>
+<td>41.0</td>
+<td>38.0</td>
+<td>60.0</td>
+<td><u>96.0</u></td>
+<td>39.0</td>
+<td>53.0</td>
+<td>45.0</td>
+<td>36.0</td>
+<td>49.2</td>
+</tr>
+
+<tr>
+<th scope="row">RDT</th>
+<td>1B</td>
+<td>45.0</td>
+<td>22.0</td>
+<td>18.0</td>
+<td>13.0</td>
+<td>33.0</td>
+<td>21.0</td>
+<td>42.0</td>
+<td>95.0</td>
+<td>26.0</td>
+<td>42.0</td>
+<td>17.0</td>
+<td>26.0</td>
+<td>33.3</td>
+</tr>
+
+<tr>
+<th scope="row">OpenVLA-OFT</th>
+<td>7B</td>
+<td>10.1</td>
+<td>28.1</td>
+<td>29.7</td>
+<td>17.1</td>
+<td>28.1</td>
+<td>37.5</td>
+<td>77.3</td>
+<td>45.3</td>
+<td>33.1</td>
+<td>40.6</td>
+<td>70.2</td>
+<td>42.2</td>
+<td>38.3</td>
+</tr>
+
+<tr class="group"><th colspan="15" scope="rowgroup">RL / OPD</th></tr>
+
+<tr>
+<th scope="row">PAPO-VLA</th>
+<td>7B</td>
+<td>62.7</td>
+<td>78.5</td>
+<td>60.2</td>
+<td>33.1</td>
+<td>59.3</td>
+<td>41.9</td>
+<td>90.1</td>
+<td>86.7</td>
+<td>50.4</td>
+<td>69.9</td>
+<td>77.2</td>
+<td>57.8</td>
+<td>64.0</td>
+</tr>
+
+<tr>
+<th scope="row">SimpleVLA-RL</th>
+<td>7B</td>
+<td>64.1</td>
+<td>87.5</td>
+<td>68.3</td>
+<td>39.6</td>
+<td>61.2</td>
+<td>45.3</td>
+<td>94.2</td>
+<td>89.2</td>
+<td>57.8</td>
+<td>75.8</td>
+<td>81.3</td>
+<td>60.9</td>
+<td>68.8</td>
+</tr>
+
+<tr>
+<th scope="row">RLinf-GRPO</th>
+<td>7B</td>
+<td>70.3</td>
+<td><strong>96.1</strong></td>
+<td><u>93.0</u></td>
+<td>-</td>
+<td>83.6</td>
+<td>-</td>
+<td><u>94.5</u></td>
+<td>-</td>
+<td>70.3</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+
+<tr>
+<th scope="row">VLA-OPD</th>
+<td>7B</td>
+<td>-</td>
+<td>-</td>
+<td>66.4</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>90.6</td>
+<td>-</td>
+<td>52.3</td>
+<td>75.0</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+</tr>
+
+<tr class="group"><th colspan="15" scope="rowgroup">Ours</th></tr>
+
+<tr class="ours">
+<th scope="row">ReOPD-OFT</th>
+<td>1B</td>
+<td><u>76.0</u></td>
+<td>87.5</td>
+<td><strong>93.8</strong></td>
+<td><u>72.1</u></td>
+<td><strong>87.5</strong></td>
+<td><u>72.1</u></td>
+<td>93.0</td>
+<td>89.8</td>
+<td><u>77.1</u></td>
+<td><strong>93.2</strong></td>
+<td><strong>91.7</strong></td>
+<td><u>77.6</u></td>
+<td>
+<u>84.3</u> <span class="sd">± 2.1</span>
+</td>
+</tr>
+
+<tr class="ours">
+<th scope="row">ReOPD-Flow</th>
+<td>1B</td>
+<td><strong>86.5</strong></td>
+<td><u>89.1</u></td>
+<td><u>93.0</u></td>
+<td><strong>79.2</strong></td>
+<td><u>85.9</u></td>
+<td><strong>73.2</strong></td>
+<td><strong>95.3</strong></td>
+<td><strong>97.7</strong></td>
+<td><strong>80.7</strong></td>
+<td><u>90.4</u></td>
+<td><u>90.4</u></td>
+<td><strong>81.5</strong></td>
+<td>
+<strong>86.9</strong> <span class="sd">± 2.0</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="table-legend"><strong>Bold</strong> indicates the best result; <u>underlined</u> indicates the second best, following the paper.</p>
+</div>
+
+<div class="result-callout">
+<strong>+18.1 <span>percentage points</span></strong><p><span class="nowrap">ReOPD-Flow</span> improves over the 7B <span class="nowrap">SimpleVLA-RL</span> baseline on the 12-task <span class="nowrap">RoboTwin 2.0</span> average, using a <span class="nowrap">1B student</span>.</p>
+</div>
+
+<div class="subsection-heading">
+<p class="eyebrow">Learning dynamics</p>
+<h3>Fast initial progress. Continued improvement.</h3>
+<p>Both action formulations improve beyond their corresponding <span class="nowrap">4B SFT</span> teachers. ReOPD combines the early gains of distillation with continued exploration.</p>
+</div>
+
+<figure class="paper-figure"><a class="figure-link" href="assets/images/main-results-oft-1.png" target="_blank" rel="noopener" aria-label="Open full-size figure: LIBERO learning curves for the parallel discrete policy"><img src="assets/images/main-results-oft-1.png" alt="LIBERO learning curves for the parallel discrete policy" width="2200" height="401" loading="lazy" decoding="async"></a><figcaption><strong><span class="nowrap">ReOPD-OFT</span>.</strong> Success rates across Spatial, Object, Goal, and Long. Dashed lines show the corresponding <span class="nowrap">4B SFT</span> teacher.<span class="figure-hint">Select figure to enlarge</span></figcaption></figure>
+<figure class="paper-figure"><a class="figure-link" href="assets/images/main-results-flow-1.png" target="_blank" rel="noopener" aria-label="Open full-size figure: LIBERO learning curves for the flow-matching continuous policy"><img src="assets/images/main-results-flow-1.png" alt="LIBERO learning curves for the flow-matching continuous policy" width="2200" height="401" loading="lazy" decoding="async"></a><figcaption><strong><span class="nowrap">ReOPD-Flow</span>.</strong> The same training mechanism applies to continuous action generation.<span class="figure-hint">Select figure to enlarge</span></figcaption></figure>
+
+</section>
+
+<section class="section real-section" id="real-world">
+<div class="shell">
+
+<div class="section-heading split">
+
+<div>
+<p class="eyebrow"><span class="nowrap">Real-world</span> results</p>
+<h2>Four tasks.<br>Two robot embodiments.</h2>
+</div>
+<p><span class="nowrap">HIL-ReOPD</span> combines autonomous rollouts with human corrections on <span class="nowrap">dual-arm</span> Franka and Tianji platforms. Success requires completing every part of each task.</p>
+</div>
+
+<div class="real-metrics">
+
+<div>
+<strong>75.8%</strong><span>In-domain success</span>
+</div>
+
+<div>
+<strong>71.7%</strong><span>Generalization success</span>
+</div>
+
+<div>
+<strong>2.1×</strong><span>Inference speedup over teacher</span>
+</div>
+</div>
+
+<div class="subsection-heading">
+<p class="eyebrow">Robustness</p>
+<h3>Beyond the original scene</h3>
+<p>Evaluation covers unseen objects, lighting changes, and background distractors, with three batches of 10 trials per task and condition.</p>
+</div>
+
+<div id="real-results" class="wide-results">
+<p class="wide-table-hint">Scroll horizontally to see all task conditions.</p>
+<div class="table-scroll real-world-table-scroll" tabindex="0" role="region" aria-label="Complete real-world performance by task and condition">
+<table class="real-world-table"><caption>Real-world success rates (%) across four tasks and four conditions, with overall means and standard deviations</caption>
+<colgroup><col class="model-column"><col span="16" class="condition-column"><col span="2" class="aggregate-column"></colgroup>
+<thead><tr><th rowspan="2" scope="col">Method</th><th colspan="4" scope="colgroup" class="task-group">Place Shoes into Boxes</th><th colspan="4" scope="colgroup" class="task-group">Unscrew the Bottle Cap</th><th colspan="4" scope="colgroup" class="task-group">Insert and Tighten Screw</th><th colspan="4" scope="colgroup" class="task-group">Fold the T-shirt</th><th scope="col" class="summary-group">In-domain</th><th scope="col">Generalization</th></tr><tr><th scope="col" class="group-start"><abbr title="Original setting">Orig.</abbr></th><th scope="col"><abbr title="Unseen object">Obj.</abbr></th><th scope="col"><abbr title="Unseen lighting">Light.</abbr></th><th scope="col"><abbr title="Unseen background">Bg.</abbr></th><th scope="col" class="group-start"><abbr title="Original setting">Orig.</abbr></th><th scope="col"><abbr title="Unseen object">Obj.</abbr></th><th scope="col"><abbr title="Unseen lighting">Light.</abbr></th><th scope="col"><abbr title="Unseen background">Bg.</abbr></th><th scope="col" class="group-start"><abbr title="Original setting">Orig.</abbr></th><th scope="col"><abbr title="Unseen object">Obj.</abbr></th><th scope="col"><abbr title="Unseen lighting">Light.</abbr></th><th scope="col"><abbr title="Unseen background">Bg.</abbr></th><th scope="col" class="group-start"><abbr title="Original setting">Orig.</abbr></th><th scope="col"><abbr title="Unseen object">Obj.</abbr></th><th scope="col"><abbr title="Unseen lighting">Light.</abbr></th><th scope="col"><abbr title="Unseen background">Bg.</abbr></th><th scope="col" class="summary-group">Avg. ± SD</th><th scope="col">Avg. ± SD</th></tr></thead><tbody><tr><th scope="row">π₀.₅</th><td class="group-start">80.0</td><td>76.7</td><td>63.3</td><td>76.7</td><td class="group-start">73.3</td><td>70.0</td><td>66.7</td><td>70.0</td><td class="group-start">33.3</td><td>20.0</td><td>26.7</td><td>30.0</td><td class="group-start">60.0</td><td>43.3</td><td>56.7</td><td><strong>53.3</strong></td><td class="summary-group">61.7 <span class="sd">± 5.8</span></td><td>54.4 <span class="sd">± 4.3</span></td></tr><tr><th scope="row">ConRFT</th><td class="group-start">63.3</td><td>60.0</td><td>56.7</td><td>50.0</td><td class="group-start">70.0</td><td>66.7</td><td>70.0</td><td>63.3</td><td class="group-start">16.7</td><td>10.0</td><td>6.7</td><td>6.7</td><td class="group-start">10.0</td><td>6.7</td><td>6.7</td><td>3.3</td><td class="summary-group">40.0 <span class="sd">± 9.0</span></td><td>33.9 <span class="sd">± 7.5</span></td></tr><tr><th scope="row">RL-Token</th><td class="group-start">76.7</td><td>70.0</td><td>70.0</td><td>73.3</td><td class="group-start">80.0</td><td>80.0</td><td>73.3</td><td>70.0</td><td class="group-start">50.0</td><td>40.0</td><td>50.0</td><td>46.7</td><td class="group-start">56.7</td><td>50.0</td><td>50.0</td><td>43.3</td><td class="summary-group">65.8 <span class="sd">± 10.1</span></td><td>59.7 <span class="sd">± 2.9</span></td></tr><tr><th scope="row"><strong>Teacher</strong></th><td class="group-start">76.7</td><td>66.7</td><td>70.0</td><td>73.3</td><td class="group-start">70.0</td><td>66.7</td><td>66.7</td><td>70.0</td><td class="group-start">30.0</td><td>23.3</td><td>20.0</td><td>23.3</td><td class="group-start">50.0</td><td>36.7</td><td>50.0</td><td>43.3</td><td class="summary-group">56.7 <span class="sd">± 5.2</span></td><td>50.8 <span class="sd">± 4.6</span></td></tr><tr class="ours"><th scope="row"><strong>HIL-ReOPD</strong></th><td class="group-start"><strong>86.7</strong></td><td><strong>83.3</strong></td><td><strong>76.7</strong></td><td><strong>86.7</strong></td><td class="group-start"><strong>93.3</strong></td><td><strong>93.3</strong></td><td><strong>83.3</strong></td><td><strong>90.0</strong></td><td class="group-start"><strong>60.0</strong></td><td><strong>53.3</strong></td><td><strong>60.0</strong></td><td><strong>56.7</strong></td><td class="group-start"><strong>63.3</strong></td><td><strong>63.3</strong></td><td><strong>60.0</strong></td><td><strong>53.3</strong></td><td class="summary-group"><strong>75.8</strong> <span class="sd">± 5.2</span></td><td><strong>71.7</strong> <span class="sd">± 3.8</span></td></tr></tbody>
+</table></div>
+<p class="table-intro source-note">Success rates (%). Orig.: original setting; Obj.: unseen object; Light.: unseen lighting; Bg.: unseen background. Each task and condition uses three batches of 10 trials. Overall means and sample standard deviations are computed across the three batch averages.</p>
+</div>
+<div class="result-callout">
+<strong>+20.9 <span>percentage points</span></strong><p><span class="nowrap">HIL-ReOPD</span> improves generalization success from 50.8% to 71.7% over its teacher. <span class="nowrap">In-domain</span> success rises from 56.7% to 75.8%, a gain of <span class="nowrap">19.1 percentage points</span>.</p>
+</div>
+</div></section>
+
+<section class="section shell ablation" id="ablation" aria-labelledby="ablation-title">
+<div class="section-heading">
+<p class="eyebrow">Ablation studies</p>
+<h2 id="ablation-title">Understanding the design choices</h2>
+</div>
+
+<figure class="paper-figure"><img src="assets/images/main-ablation.png" alt="Ablations of stage filtering, reinforced consensus, and human corrections" width="2200" height="455" loading="lazy" decoding="async"><figcaption><strong>What makes ReOPD work?</strong> Ablations examine when to filter, how to combine feedback, and how to incorporate human corrections.</figcaption></figure></section>
+
+<section class="section real-section" id="demonstrations" aria-labelledby="demonstrations-title">
+<div class="shell">
+<div class="section-heading"><p class="eyebrow">Task demonstrations</p><h2 id="demonstrations-title">Real-world visualizations</h2><p class="section-intro">Original scenes and three generalization settings. Task videos start at <strong>5× speed</strong>; use each player’s speed control to change playback.</p></div><nav class="task-navigation" aria-label="Choose a demonstration task"><a href="#task-place-shoes-into-boxes">Place Shoes into Boxes</a><a href="#task-unscrew-bottle-cap">Unscrew the Bottle Cap</a><a href="#task-insert-tighten-screw">Insert and Tighten Screw</a><a href="#task-fold-t-shirt">Fold the T-shirt</a></nav><div class="task-demos"><article class="task-demo" id="task-place-shoes-into-boxes" aria-labelledby="title-place-shoes-into-boxes">
+<header class="task-demo-heading"><div><p class="eyebrow">Dual-arm Franka</p><h3 id="title-place-shoes-into-boxes">Place Shoes into Boxes</h3></div><p>Place both shoes of a pair into boxes.</p></header>
+<div class="scene-grid"><figure class="scene-video">
+<div class="scene-heading"><h4>Original setting</h4><span class="scene-score">86.7% <small>success</small></span></div>
+<video id="place-shoes-into-boxes-original" class="task-video" data-src="assets/videos/place-shoes-into-boxes/original.mp4" poster="assets/images/posters/place-shoes-into-boxes-original.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Place Shoes into Boxes: Original setting"></video>
+<figcaption><span>Original setting</span><label class="speed-control" for="speed-place-shoes-into-boxes-original">Speed<select id="speed-place-shoes-into-boxes-original" data-video="place-shoes-into-boxes-original" aria-label="Playback speed for Place Shoes into Boxes, Original setting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen object</h4><span class="scene-score">83.3% <small>success</small></span></div>
+<video id="place-shoes-into-boxes-unseen-object" class="task-video" data-src="assets/videos/place-shoes-into-boxes/unseen-object.mp4" poster="assets/images/posters/place-shoes-into-boxes-unseen-object.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Place Shoes into Boxes: Unseen object"></video>
+<figcaption><span>Unseen object</span><label class="speed-control" for="speed-place-shoes-into-boxes-unseen-object">Speed<select id="speed-place-shoes-into-boxes-unseen-object" data-video="place-shoes-into-boxes-unseen-object" aria-label="Playback speed for Place Shoes into Boxes, Unseen object"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen background</h4><span class="scene-score">86.7% <small>success</small></span></div>
+<video id="place-shoes-into-boxes-unseen-background" class="task-video" data-src="assets/videos/place-shoes-into-boxes/unseen-background.mp4" poster="assets/images/posters/place-shoes-into-boxes-unseen-background.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Place Shoes into Boxes: Unseen background"></video>
+<figcaption><span>Unseen background</span><label class="speed-control" for="speed-place-shoes-into-boxes-unseen-background">Speed<select id="speed-place-shoes-into-boxes-unseen-background" data-video="place-shoes-into-boxes-unseen-background" aria-label="Playback speed for Place Shoes into Boxes, Unseen background"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen lighting</h4><span class="scene-score">76.7% <small>success</small></span></div>
+<video id="place-shoes-into-boxes-unseen-lighting" class="task-video" data-src="assets/videos/place-shoes-into-boxes/unseen-lighting.mp4" poster="assets/images/posters/place-shoes-into-boxes-unseen-lighting.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Place Shoes into Boxes: Unseen lighting"></video>
+<figcaption><span>Unseen lighting</span><label class="speed-control" for="speed-place-shoes-into-boxes-unseen-lighting">Speed<select id="speed-place-shoes-into-boxes-unseen-lighting" data-video="place-shoes-into-boxes-unseen-lighting" aria-label="Playback speed for Place Shoes into Boxes, Unseen lighting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure></div>
+</article><article class="task-demo" id="task-unscrew-bottle-cap" aria-labelledby="title-unscrew-bottle-cap">
+<header class="task-demo-heading"><div><p class="eyebrow">Dual-arm Franka</p><h3 id="title-unscrew-bottle-cap">Unscrew the Bottle Cap</h3></div><p>Fully unscrew and remove the cap through coordinated manipulation.</p></header>
+<div class="scene-grid"><figure class="scene-video">
+<div class="scene-heading"><h4>Original setting</h4><span class="scene-score">93.3% <small>success</small></span></div>
+<video id="unscrew-bottle-cap-original" class="task-video" data-src="assets/videos/unscrew-bottle-cap/original.mp4" poster="assets/images/posters/unscrew-bottle-cap-original.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Unscrew the Bottle Cap: Original setting"></video>
+<figcaption><span>Original setting</span><label class="speed-control" for="speed-unscrew-bottle-cap-original">Speed<select id="speed-unscrew-bottle-cap-original" data-video="unscrew-bottle-cap-original" aria-label="Playback speed for Unscrew the Bottle Cap, Original setting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen object</h4><span class="scene-score">93.3% <small>success</small></span></div>
+<video id="unscrew-bottle-cap-unseen-object" class="task-video" data-src="assets/videos/unscrew-bottle-cap/unseen-object.mp4" poster="assets/images/posters/unscrew-bottle-cap-unseen-object.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Unscrew the Bottle Cap: Unseen object"></video>
+<figcaption><span>Unseen object</span><label class="speed-control" for="speed-unscrew-bottle-cap-unseen-object">Speed<select id="speed-unscrew-bottle-cap-unseen-object" data-video="unscrew-bottle-cap-unseen-object" aria-label="Playback speed for Unscrew the Bottle Cap, Unseen object"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen background</h4><span class="scene-score">90.0% <small>success</small></span></div>
+<video id="unscrew-bottle-cap-unseen-background" class="task-video" data-src="assets/videos/unscrew-bottle-cap/unseen-background.mp4" poster="assets/images/posters/unscrew-bottle-cap-unseen-background.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Unscrew the Bottle Cap: Unseen background"></video>
+<figcaption><span>Unseen background</span><label class="speed-control" for="speed-unscrew-bottle-cap-unseen-background">Speed<select id="speed-unscrew-bottle-cap-unseen-background" data-video="unscrew-bottle-cap-unseen-background" aria-label="Playback speed for Unscrew the Bottle Cap, Unseen background"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen lighting</h4><span class="scene-score">83.3% <small>success</small></span></div>
+<video id="unscrew-bottle-cap-unseen-lighting" class="task-video" data-src="assets/videos/unscrew-bottle-cap/unseen-lighting.mp4" poster="assets/images/posters/unscrew-bottle-cap-unseen-lighting.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Unscrew the Bottle Cap: Unseen lighting"></video>
+<figcaption><span>Unseen lighting</span><label class="speed-control" for="speed-unscrew-bottle-cap-unseen-lighting">Speed<select id="speed-unscrew-bottle-cap-unseen-lighting" data-video="unscrew-bottle-cap-unseen-lighting" aria-label="Playback speed for Unscrew the Bottle Cap, Unseen lighting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure></div>
+</article><article class="task-demo" id="task-insert-tighten-screw" aria-labelledby="title-insert-tighten-screw">
+<header class="task-demo-heading"><div><p class="eyebrow">Dual-arm Tianji</p><h3 id="title-insert-tighten-screw">Insert and Tighten Screw</h3></div><p>Insert a screw into the toy vehicle and tighten it with a tool.</p></header>
+<div class="scene-grid"><figure class="scene-video">
+<div class="scene-heading"><h4>Original setting</h4><span class="scene-score">60.0% <small>success</small></span></div>
+<video id="insert-tighten-screw-original" class="task-video" data-src="assets/videos/insert-tighten-screw/original.mp4" poster="assets/images/posters/insert-tighten-screw-original.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Insert and Tighten Screw: Original setting"></video>
+<figcaption><span>Original setting</span><label class="speed-control" for="speed-insert-tighten-screw-original">Speed<select id="speed-insert-tighten-screw-original" data-video="insert-tighten-screw-original" aria-label="Playback speed for Insert and Tighten Screw, Original setting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen object</h4><span class="scene-score">53.3% <small>success</small></span></div>
+<video id="insert-tighten-screw-unseen-object" class="task-video" data-src="assets/videos/insert-tighten-screw/unseen-object.mp4" poster="assets/images/posters/insert-tighten-screw-unseen-object.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Insert and Tighten Screw: Unseen object"></video>
+<figcaption><span>Unseen object</span><label class="speed-control" for="speed-insert-tighten-screw-unseen-object">Speed<select id="speed-insert-tighten-screw-unseen-object" data-video="insert-tighten-screw-unseen-object" aria-label="Playback speed for Insert and Tighten Screw, Unseen object"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen background</h4><span class="scene-score">56.7% <small>success</small></span></div>
+<video id="insert-tighten-screw-unseen-background" class="task-video" data-src="assets/videos/insert-tighten-screw/unseen-background.mp4" poster="assets/images/posters/insert-tighten-screw-unseen-background.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Insert and Tighten Screw: Unseen background"></video>
+<figcaption><span>Unseen background</span><label class="speed-control" for="speed-insert-tighten-screw-unseen-background">Speed<select id="speed-insert-tighten-screw-unseen-background" data-video="insert-tighten-screw-unseen-background" aria-label="Playback speed for Insert and Tighten Screw, Unseen background"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen lighting</h4><span class="scene-score">60.0% <small>success</small></span></div>
+<video id="insert-tighten-screw-unseen-lighting" class="task-video" data-src="assets/videos/insert-tighten-screw/unseen-lighting.mp4" poster="assets/images/posters/insert-tighten-screw-unseen-lighting.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Insert and Tighten Screw: Unseen lighting"></video>
+<figcaption><span>Unseen lighting</span><label class="speed-control" for="speed-insert-tighten-screw-unseen-lighting">Speed<select id="speed-insert-tighten-screw-unseen-lighting" data-video="insert-tighten-screw-unseen-lighting" aria-label="Playback speed for Insert and Tighten Screw, Unseen lighting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure></div>
+</article><article class="task-demo" id="task-fold-t-shirt" aria-labelledby="title-fold-t-shirt">
+<header class="task-demo-heading"><div><p class="eyebrow">Dual-arm Tianji</p><h3 id="title-fold-t-shirt">Fold the T-shirt</h3></div><p>Complete two prescribed folding motions to finish the task.</p></header>
+<div class="scene-grid"><figure class="scene-video">
+<div class="scene-heading"><h4>Original setting</h4><span class="scene-score">63.3% <small>success</small></span></div>
+<video id="fold-t-shirt-original" class="task-video" data-src="assets/videos/fold-t-shirt/original.mp4" poster="assets/images/posters/fold-t-shirt-original.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Fold the T-shirt: Original setting"></video>
+<figcaption><span>Original setting</span><label class="speed-control" for="speed-fold-t-shirt-original">Speed<select id="speed-fold-t-shirt-original" data-video="fold-t-shirt-original" aria-label="Playback speed for Fold the T-shirt, Original setting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen object</h4><span class="scene-score">63.3% <small>success</small></span></div>
+<video id="fold-t-shirt-unseen-object" class="task-video" data-src="assets/videos/fold-t-shirt/unseen-object.mp4" poster="assets/images/posters/fold-t-shirt-unseen-object.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Fold the T-shirt: Unseen object"></video>
+<figcaption><span>Unseen object</span><label class="speed-control" for="speed-fold-t-shirt-unseen-object">Speed<select id="speed-fold-t-shirt-unseen-object" data-video="fold-t-shirt-unseen-object" aria-label="Playback speed for Fold the T-shirt, Unseen object"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen background</h4><span class="scene-score">53.3% <small>success</small></span></div>
+<video id="fold-t-shirt-unseen-background" class="task-video" data-src="assets/videos/fold-t-shirt/unseen-background.mp4" poster="assets/images/posters/fold-t-shirt-unseen-background.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Fold the T-shirt: Unseen background"></video>
+<figcaption><span>Unseen background</span><label class="speed-control" for="speed-fold-t-shirt-unseen-background">Speed<select id="speed-fold-t-shirt-unseen-background" data-video="fold-t-shirt-unseen-background" aria-label="Playback speed for Fold the T-shirt, Unseen background"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure><figure class="scene-video">
+<div class="scene-heading"><h4>Unseen lighting</h4><span class="scene-score">60.0% <small>success</small></span></div>
+<video id="fold-t-shirt-unseen-lighting" class="task-video" data-src="assets/videos/fold-t-shirt/unseen-lighting.mp4" poster="assets/images/posters/fold-t-shirt-unseen-lighting.jpg" controls muted loop playsinline preload="none" data-default-rate="5" width="960" height="544" aria-label="Fold the T-shirt: Unseen lighting"></video>
+<figcaption><span>Unseen lighting</span><label class="speed-control" for="speed-fold-t-shirt-unseen-lighting">Speed<select id="speed-fold-t-shirt-unseen-lighting" data-video="fold-t-shirt-unseen-lighting" aria-label="Playback speed for Fold the T-shirt, Unseen lighting"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5" selected>5×</option><option value="10">10×</option></select></label></figcaption>
+</figure></div>
+</article></div>
+</div></section>
+
+<section class="section shell citation-section" id="citation" aria-labelledby="citation-title">
+
+
+
+
+<div class="citation-box">
+
+<div class="citation-header">
+<h2 id="citation-title">BibTeX</h2>
+<button type="button" id="copy-citation">Copy citation</button>
+</div>
+<pre tabindex="0" aria-label="BibTeX citation"><code id="bibtex">@article{yan2026reopd,
+  title={Leaping Beyond the Teacher via Reinforced On-Policy
+         Distillation for Robotic Manipulation},
+  author={Yan, Zhonghao and Chen, Hao and Han, Nuowei and Wu, Di and
+          Zhang, Xuheng and Zhang, Odin and Jia, Peng and Heng, Pheng-Ann},
+  journal={arXiv preprint arXiv:2612.26675},
+  year={2026}
+}</code></pre>
+<span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
+</div></section></main>
+
+<footer class="footer">
+<div class="shell">
+<a class="brand" href="#top">Re<span>OPD</span></a><p>Reinforced <span class="nowrap">On-Policy</span> Distillation for Robotic Manipulation</p>
+<a href="#top">Back to top</a>
+</div></footer>
+</body>
+</html>
